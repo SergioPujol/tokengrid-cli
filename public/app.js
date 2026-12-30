@@ -12,6 +12,7 @@ const statusLine=$('#status'), publish=$('#publish'), handle=$('#handle')
 const source=sample?'SAMPLE DATA':'SELF-REPORTED'
 let year=2026, days=new Map(), draftDay='', session, me, shared, localOnly=false
 $('.resources').hidden=offline
+let byProvider=false
 let stats,offset,pitch,cursor,gridX,gridY,selected
 const profileURL=()=>shared.url
 const report=err=>statusLine.textContent=err.message
@@ -35,7 +36,11 @@ function sampleDays(){
     const active=random()<((i+4)%7%6 ? .59+.28*energy : .16+.25*energy)
     let total=active?Math.round((.09+random()**1.5)*energy*11901800):0
     if(date==='2026-10-14') total=16156800
-    days.set(date,{total,cached:Math.floor(total*(.52+i%9*.03))})
+    const main=i%11===0?2:(i<180?i%6===0:i%5!==0)?1:0
+    const providers=[0,0,0]
+    providers[main]=Math.round(total*.88)
+    providers[(main+1)%3]=total-providers[main]
+    days.set(date,{providers,reads:providers.map(n=>Math.floor(n*(.52+i%9*.03)))})
   })
 }
 
@@ -44,20 +49,25 @@ function draw(event){
   year=Number($('#year').value)
   stats=calendar(days,year,cache.checked)
   const lead=headline.selectedIndex
-  const layout=card(ctx,stats,year,cache.checked,color.selectedIndex,lead,source)
+  $('#volume').setAttribute('aria-pressed',!byProvider)
+  $('#byProvider').setAttribute('aria-pressed',byProvider)
+  color.disabled=byProvider
+  const layout=card(ctx,stats,year,cache.checked,byProvider?3:color.selectedIndex,lead,source)
   const {colors,peak,mode,active,streak,metrics}=layout
   ;({offset,pitch,cursor,gridX,gridY}=layout)
   $('#exact').textContent=number(stats.total)+' tokens · '+mode+' · '+source
   $('#tip').hidden=true
   $('#summary').innerHTML='<div class="summary-row"><span>'+source+' · '+year+'</span><span>'+number(stats.total)+' tokens</span></div>'+
     '<div class="summary-row">'+metrics.map(([value,label])=>'<span class="metric"><b>'+value+'</b>'+label+'</span>').join('')+'</div>'
-  $('.legend').innerHTML='Less '+colors.map(c=>'<i style="background:'+c+'"></i>').join('')+' More<span>'+mode+'</span>'
-  canvas.setAttribute('aria-label',year+' · '+number(stats.total)+' tokens · '+active+' · '+streak+' · '+source+'. Use arrow keys to inspect dates and Enter to explore.')
+  const split=shares(stats).map(s=>s.name+' '+s.label).join(' · ')
+  if(split)$('#summary').insertAdjacentHTML('beforeend','<div class="summary-row">'+split+'</div>')
+  $('.legend').innerHTML=byProvider?'Top tool per day · Brighter means more tokens':'Less '+colors.map(c=>'<i style="background:'+c+'"></i>').join('')+' More<span>'+mode+'</span>'
+  canvas.setAttribute('aria-label',year+' · '+number(stats.total)+' tokens · '+active+' · '+streak+' · '+source+' · '+split+'. Use arrow keys to inspect dates and Enter to explore.')
   $('#day').min=stats.values[0].date
   $('#day').max=stats.values.at(-1).date
   $('#bars').style.setProperty('--bar',colors[4])
   $('#bars').style.setProperty('--highlight',colors[5])
-  const recolor=event?.target===$('#color')
+  const recolor=event?.target===color||event?.target?.closest('#viewMode')
   if(recolor)cursor=selected
   else{
     selected=cursor
@@ -79,6 +89,10 @@ const topLike=$('#like').cloneNode(true)
 topLike.id='topLike'
 $('#identity').after(topLike)
 const likeButtons=[topLike,$('#like')]
+$('#volume').onclick=$('#byProvider').onclick=event=>{
+  byProvider=event.currentTarget===$('#byProvider')
+  draw(event)
+}
 $('#color').onchange=draw
 cache.onchange=headline.onchange=draw
 $('#settings').onclick=()=>{
@@ -107,7 +121,7 @@ function explore(i){
   $('#previous').disabled=i===0
   $('#next').disabled=i===stats.values.length-1
   $('#dayTotal').textContent=dayLabel(date)+' · '+number(count)+(count===1?' token':' tokens')
-  $('#dayContext').textContent=(stats.peak&&count===stats.peak?'Peak day · ':'')+name+' total · '+number(total)
+  $('#dayContext').textContent=(stats.peak&&count===stats.peak?'Peak day · ':'')+name+' total · '+number(total)+(count?' · '+breakdown(stats.values[i].providers):'')
   $('#dayDraft').hidden=localOnly||!count||!!owner&&me?.handle!==owner
   const bars=$('#bars')
   if(bars.dataset.month!==date.slice(0,7)||!bars.children.length){
@@ -144,7 +158,7 @@ function inspect(i){
   cursor=i
   markDay(i)
   const tip=$('#tip'), {date,count}=stats.values[i]
-  tip.textContent=dayLabel(date)+' · '+number(count)+' tokens'
+  tip.textContent=dayLabel(date)+' · '+number(count)+' tokens'+(count?'\n'+breakdown(stats.values[i].providers):'')
   tip.hidden=false
   const limit=tip.offsetWidth/2
   tip.style.left=Math.max(limit,Math.min(canvas.clientWidth-limit,(gridX(i)+12)*canvas.clientWidth/1600))+'px'
@@ -252,7 +266,7 @@ for(const button of runners)button.onclick=()=>{
   $('#modeHelp').textContent=local?'The viewer runs on this computer for 30 minutes. Save a PNG without signing in or publishing.':
     'Allow local access if prompted so the new tab can read daily totals from the command on this computer.'
   $('#commandHelp').textContent=importing&&!local?'Run this command again. Paste the new private link into Dia or Chrome on this computer within two minutes. Keep it private.':
-    'Run this in your terminal where you code. The command reads local Claude Code and Codex logs and opens '+(local?'a local viewer.':'a private TokenGrid tab.')
+    'Run this in your terminal where you code. The command reads local Claude Code, Codex and Gemini CLI logs and opens '+(local?'a local viewer.':'a private TokenGrid tab.')
   $('#hint').textContent='Downloads TokenGrid and ccusage from npm. Collection runs offline.'+(releasedPackage?'':' No verified command is available yet.')
 }
 $('#localOnly').onchange=()=>$('#runner button[aria-pressed=true]').click()
@@ -392,7 +406,7 @@ async function restoreAccount(){
   }
   if(sample){
     $('.intro h1').textContent=me.username?'Create your first grid':'Your year in tokens'
-    $('.intro p').textContent=me.username?'Run one command where you code. Review your grid privately before publishing.':'Turn your Claude Code and Codex logs into a shareable grid with one command.'
+    $('.intro p').textContent=me.username?'Run one command where you code. Review your grid privately before publishing.':'Turn your Claude Code, Codex and Gemini CLI logs into a shareable grid with one command.'
   }
   if(!me.username)return
   const identity=document.createElement('strong')
@@ -457,10 +471,10 @@ function showReview(result){
   $('#address span').textContent=(result.origin||location.origin)+'/u/'
   handle.value=result.handle
   handle.readOnly=!!result.previous
-  review={year,cache:cache.checked,headline:headline.selectedIndex,palette:color.selectedIndex,
-    days:stats.values.map(({date,count})=>[date,count])}
-  $('#daily').textContent=review.days.map(([date,count])=>date+'   '+number(count)).join('\n')
-  $('#publicData').textContent=(result.previous?'Replace '+result.previous+' with ':'Publish ')+year+' · '+number(stats.total)+' tokens · '+headline.value+' · '+color.value+' · cached reads '+(review.cache?'included':'excluded')+' · Self-reported'
+  review={year,cache:cache.checked,headline:headline.selectedIndex,palette:byProvider?3:color.selectedIndex,
+    days:stats.values.map(({date,providers})=>[date,...providers])}
+  $('#daily').textContent=stats.values.map(({date,count,providers})=>date+'   '+number(count)+'   '+breakdown(providers)).join('\n')
+  $('#publicData').textContent=(result.previous?'Replace '+result.previous+' with ':'Publish ')+year+' · '+number(stats.total)+' tokens · '+headline.value+' · '+(byProvider?'By provider':color.value)+' · '+breakdown(stats.totals)+' · cached reads '+(review.cache?'included':'excluded')+' · Self-reported'
   $('#confirm').textContent=result.previous?'Update':'Publish'
   $('#approve').hidden=false
   if(!publish.open)publish.showModal()
@@ -574,14 +588,14 @@ async function loadFromDevice(){
     ticket=''
     const data=await r.json()
     if(!Array.isArray(data.days)||data.days.length>36600)throw Error()
-    let totalTokens=0
-    const daily=data.days.map(([period,{total,cached}])=>{
-      if(!Number.isSafeInteger(total)||!Number.isSafeInteger(cached))throw Error()
-      totalTokens+=total
-      return {period,inputTokens:total-cached,cacheReadTokens:cached,cacheCreationTokens:0,outputTokens:0,totalTokens:total}
-    })
-    days=parseUsage({daily,totals:{totalTokens}})
-    if(data.warning)statusLine.textContent='Partial coverage. Some Claude Code or Codex records may be missing.'
+    days=new Map()
+    let total=0
+    for(const [date,{providers,reads}] of data.days){
+      if(!validDate(date)||days.has(date)||!validCounts(providers)||!validCounts(reads)||reads.some((n,i)=>n>providers[i]))throw Error()
+      total+=sumCounts(providers)
+      days.set(date,{providers,reads})
+    }
+    if(!days.size||!Number.isSafeInteger(total))throw Error()
     panel.hidden=true
     document.title='My grid · TokenGrid'
     return true
@@ -640,7 +654,6 @@ async function start(){
       $('#privateNote').textContent='Offline · Save a PNG or run the command without --offline to publish.'
     }
     days=new Map(result.days)
-    statusLine.textContent=result.warning
   }else{
     if(sample){
       await restoreAccount().catch(report)
@@ -649,9 +662,10 @@ async function start(){
     }
     else{
       shared=await api('/api/grid/'+owner)
-      for(const [date,total] of shared.grid.days)days.set(date,{total,cached:0})
+      for(const [date,...providers] of shared.grid.days)days.set(date,{providers,reads:[0,0,0]})
       headline.selectedIndex=shared.grid.headline
-      color.selectedIndex=shared.grid.palette
+      byProvider=shared.grid.palette===3
+      color.selectedIndex=byProvider?0:shared.grid.palette
       cache.checked=shared.grid.cache
       social(shared)
     }

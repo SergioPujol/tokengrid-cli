@@ -16,7 +16,6 @@ async function main(){
   const {url,close}=offline?await viewer(report,''):await handoff(report)
   process.once('SIGINT',close)
   process.once('SIGTERM',close)
-  if(report.warning)console.error(report.warning)
   if(process.argv.includes('--no-open')){
     console.log('Paste this one-use link into a browser on this computer. Keep it private.\n'+url)
     return

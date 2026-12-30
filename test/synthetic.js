@@ -18,6 +18,11 @@ function synthetic(agents=['claude','codex']){
   if(agents.includes('codex'))log('.codex/sessions','rollout-demo.jsonl',[{
     type:'event_msg',timestamp,payload:{type:'token_count',info:{total_token_usage:usage,last_token_usage:usage}}
   }])
+  if(agents.includes('gemini'))log('.gemini/tmp/demo/chats','session-2026-03-01T10-00-abc12345.json',[{
+    sessionId:'abc12345',projectHash:'demo',startTime:timestamp,messages:[
+      {id:'one',timestamp,type:'gemini',model:'gemini-2.5-pro',tokens:{input:100,output:20,cached:10,thoughts:0,tool:0,total:120}}
+    ]
+  }])
   return home
 }
 module.exports={synthetic}

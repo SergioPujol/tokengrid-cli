@@ -25,12 +25,14 @@ test('fatal decoding and bounded stream',async()=>{
   assert.equal(await bounded([bytes.subarray(0,2),bytes.subarray(2)],5),'✓')
 })
 
-test('real isolated collector, partial and empty homes',async()=>{
+test('real isolated collector, mixed and empty homes',async()=>{
   const read=agents=>collect({HOME:synthetic(agents),TZ:'UTC'})
   const result=await read()
-  assert.deepEqual(result,{days:[['2026-03-01',{total:255,cached:35}],['2026-03-02',{total:135,cached:5}]],warning:''})
-  assert.match((await read(['claude'])).warning,/codex/)
-  assert.match((await read(['codex'])).warning,/claude/)
+  assert.deepEqual(result,{days:[['2026-03-01',{providers:[135,120,0],reads:[5,30,0]}],
+    ['2026-03-02',{providers:[135,0,0],reads:[5,0,0]}]]})
+  const mixed=await read(['claude','codex','gemini'])
+  assert.deepEqual(calendar(new Map(mixed.days),2026,false).totals,[260,90,110])
+  assert.deepEqual((await read(['gemini'])).days[0][1],{providers:[0,0,120],reads:[0,0,10]})
   const empty=synthetic([])
   await assert.rejects(collect({HOME:synthetic(),CLAUDE_CONFIG_DIR:empty,CODEX_HOME:empty}),/Collection failed/)
   await assert.rejects(read([]),/No local records/)
@@ -41,10 +43,10 @@ test('zero leap year, 54 columns, ties, max safe and overflow',()=>{
   const stats=calendar(days,2012,true)
   assert.equal(Math.ceil((stats.values.length+6)/7),54)
   assert.equal(stats.peak,0)
-  for(const date of ['2012-01-03','2012-01-01'])days.set(date,{total:5,cached:0})
+  for(const date of ['2012-01-03','2012-01-01'])days.set(date,{providers:[5,0,0],reads:[0,0,0]})
   assert.equal(calendar(days,2012,true).values.find(v=>v.count===5).date,'2012-01-01')
   const n=Number.MAX_SAFE_INTEGER
-  const row={inputTokens:n,outputTokens:0,cacheReadTokens:0,cacheCreationTokens:0,totalTokens:n,period:'2000-02-29'}
+  const row={agents:[{agent:"claude",totalTokens:n,cacheReadTokens:0}],inputTokens:n,outputTokens:0,cacheReadTokens:0,cacheCreationTokens:0,totalTokens:n,period:'2000-02-29'}
   const report={daily:[row],totals:{totalTokens:n}}
   assert.equal(parseUsage(report).size,1)
   assert.throws(()=>parseUsage({...report,daily:[row,{...row,period:'2000-03-01'}],totals:{totalTokens:n+n}}))

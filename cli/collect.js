@@ -1,6 +1,6 @@
 const {spawn}=require('node:child_process')
 const {createRequire}=require('node:module')
-const {mkdtempSync,rmSync,existsSync}=require('node:fs')
+const {mkdtempSync,rmSync,existsSync,mkdirSync,symlinkSync}=require('node:fs')
 const {join,resolve: absolute}=require('node:path')
 const {tmpdir,homedir}=require('node:os')
 const {parseUsage}=require('../public/usage')
@@ -25,11 +25,16 @@ async function collect(env=process.env){
     if(resolve(pkg+'/package.json').version!=='20.1.7')throw Error()
     binary=resolve.resolve(pkg+'/bin/ccusage'+(process.platform==='win32'?'.exe':''))
   }catch{throw Error('Unsupported platform or missing ccusage 20.1.7. Reinstall with optional dependencies.')}
-  // Unified daily auto-discovers other tools. Only expose the two supported roots.
+  // Unified daily auto-discovers other tools. Only expose supported log roots.
   const home=env.HOME||env.USERPROFILE||homedir()
   const claude=join(home,'.claude')
   const empty=mkdtempSync(join(tmpdir(),'tokengrid-'))
   try{
+    const gemini=absolute(env.GEMINI_CLI_HOME||home,'.gemini','tmp')
+    if(existsSync(gemini)){
+      mkdirSync(join(empty,'.gemini'))
+      symlinkSync(gemini,join(empty,'.gemini','tmp'),process.platform==='win32'?'junction':'dir')
+    }
     return await run(binary,{
       HOME:empty,USERPROFILE:empty,TZ:env.TZ,SystemRoot:env.SystemRoot,CCUSAGE_TELEMETRY_DISABLED:'1',
       CLAUDE_CONFIG_DIR:env.CLAUDE_CONFIG_DIR|| (existsSync(join(claude,'projects'))?claude:undefined),
@@ -39,7 +44,7 @@ async function collect(env=process.env){
 }
 
 async function run(binary,env){
-  const child=spawn(binary,['daily','--offline','--no-cost','-j'],{
+  const child=spawn(binary,['daily','--by-agent','--offline','--no-cost','-j'],{
     cwd:env.HOME,env,stdio:['ignore','pipe','ignore'],timeout:120000,killSignal:'SIGKILL'
   })
   const exit=new Promise(done=>{
@@ -54,12 +59,8 @@ async function run(binary,env){
     throw err
   }
   if(!await exit)throw Error('Collection failed. Check permissions and rerun.')
-  if(Array.isArray(data?.daily)&&!data.daily.length)throw Error('No local records found. Run on a machine with Claude Code or Codex sessions.')
+  if(Array.isArray(data?.daily)&&!data.daily.length)throw Error('No local records found. Run on a machine with Claude Code, Codex or Gemini CLI sessions.')
   const days=parseUsage(data)
-  const agents=new Set(data.daily.flatMap(d=>d.metadata?.agents||[d.agent]))
-  if([...agents].some(name=>!['claude','codex'].includes(name)))throw Error('Unexpected collector source. Check the installed version.')
-  const missing=['claude','codex'].filter(agent=>!agents.has(agent))
-  const warning=missing.length?'Partial coverage. No confirmed '+missing.join(' or ')+' records. Check local log folders.':''
-  return {days:[...days],warning}
+  return {days:[...days]}
 }
 module.exports={collect,bounded}
