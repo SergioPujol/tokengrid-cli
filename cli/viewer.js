@@ -25,7 +25,7 @@ async function handoff(report,origin=require('./origin'),lifetime=120000){
     clearTimeout(timer)
     server.close()
     res.writeHead(200,{'Content-Type':'application/json','Connection':'close','X-Content-Type-Options':'nosniff'})
-    res.end(JSON.stringify({days:report.days,warning:report.warning}),()=>server.closeAllConnections())
+    res.end(JSON.stringify({days:report.days}),()=>server.closeAllConnections())
   })
   await new Promise((resolve,reject)=>{
     server.once('error',reject)
@@ -86,7 +86,7 @@ async function viewer(report,origin='',lifetime=30*60*1000){
     const {year,cache,headline,palette,days,handle}=body
     const map=new Map(report.days)
     if(![...map.keys()].some(date=>date.slice(0,4)===String(year))||!Number.isInteger(year))throw Error('Unknown year.')
-    const counts=calendar(map,year,cache).values.map(d=>[d.date,d.count])
+    const counts=calendar(map,year,cache).values.map(d=>[d.date,...d.providers])
     if(JSON.stringify(counts)!==JSON.stringify(days))throw Error('The review changed. Reconnect and review again.')
     const result=await remote('publish',current.grant,{
       key:current.key,version:current.owner.version,grid:{year,cache,headline,palette,days,handle}

@@ -81,7 +81,7 @@ async function run(runner){
     const {origin,hash}=new URL(url)
     const [port,token]=hash.slice(1).split('.')
     const {days}=await (await fetch('http://127.0.0.1:'+port+'/tokengrid/v1',{method:'POST',headers:{origin,authorization:'Bearer '+token}})).json()
-    assert.equal(days.reduce((n,[,d])=>n+d.total,0),390)
+    assert.equal(days.reduce((n,[,d])=>n+d.providers.reduce((sum,v)=>sum+v,0),0),390)
     console.log(runner,'real packed CLI, auto-open attempt, fallback, private report passed')
   }catch(err){
     console.error(output.replace(/https?:\/\/\S+#\S+/g,'[private]').slice(-1000))

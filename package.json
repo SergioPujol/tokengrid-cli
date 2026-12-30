@@ -1,7 +1,7 @@
 {
   "name": "tokengrid",
-  "version": "0.1.1",
-  "description": "Review Claude Code and Codex token calendars locally",
+  "version": "0.2.0",
+  "description": "Review Claude Code, Codex and Gemini CLI token calendars locally",
   "license": "MIT",
   "repository": {"type":"git","url":"git+https://github.com/SergioPujol/tokengrid-cli.git"},
   "homepage": "https://tokengrid.social",

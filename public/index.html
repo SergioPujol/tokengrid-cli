@@ -9,14 +9,14 @@
 <meta property="og:url" content="https://tokengrid.social/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TokenGrid · Your year in tokens">
-<meta property="og:description" content="Turn your Claude Code and Codex logs into a shareable grid. Preview it privately before you publish.">
+<meta property="og:description" content="Turn your Claude Code, Codex and Gemini CLI logs into a shareable grid. Preview it privately before you publish.">
 <meta property="og:image" content="https://tokengrid.social/tokengrid.png">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="840">
-<meta property="og:image:alt" content="TokenGrid · Your year in tokens. A sample calendar of Claude Code and Codex usage in shades of mint.">
+<meta property="og:image:alt" content="TokenGrid · Your year in tokens. A sample calendar of Claude Code, Codex and Gemini CLI usage in shades of mint.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tokengrid.social/tokengrid.png">
-<meta name="twitter:image:alt" content="TokenGrid · Your year in tokens. A sample calendar of Claude Code and Codex usage in shades of mint.">
+<meta name="twitter:image:alt" content="TokenGrid · Your year in tokens. A sample calendar of Claude Code, Codex and Gemini CLI usage in shades of mint.">
 <!-- End homepage card -->
 <link rel="stylesheet" href="/style.css">
 <body>
@@ -37,13 +37,13 @@
   <div id="transfer" hidden>
     <span class="eyebrow">Private preview</span>
     <h1>Loading your grid</h1>
-    <p>Allow local access if prompted. Your daily totals go straight from this computer to this tab.</p>
+    <p>Allow local access if prompted. Your daily totals by provider go straight from this computer to this tab.</p>
     <button class="mint" id="retry" hidden>Try again</button>
     <button id="restart" hidden>Use Dia or Chrome</button>
   </div>
   <div class="intro" hidden>
     <h1>Your year in tokens</h1>
-    <p>Turn your Claude Code and Codex logs into a shareable grid with one command.</p>
+    <p>Turn your Claude Code, Codex and Gemini CLI logs into a shareable grid with one command.</p>
     <button class="mint" id="create" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6"/><path class="cursor" d="M13 18h7"/></svg>Create your grid</button>
   </div>
   <div id="reviewInfo" class="profile-info" hidden>
@@ -62,7 +62,13 @@
     </div>
   </div>
   <div class="editor" hidden>
-    <p id="sampleNote" hidden>Sample data <span>Run the command to see your own activity.</span></p>
+    <div class="grid-view">
+      <p id="sampleNote" hidden>Sample data <span>Run the command to see your own activity.</span></p>
+      <div id="viewMode" role="group" aria-label="Color grid by">
+        <button id="volume" aria-pressed="true">Volume</button>
+        <button id="byProvider" aria-pressed="false">By provider</button>
+      </div>
+    </div>
     <figure>
       <div class="card">
         <canvas width="1600" height="840" tabindex="0" aria-describedby="summary" aria-label="Token calendar. Use arrow keys to inspect each day and Enter for details."></canvas>
@@ -132,7 +138,7 @@
   </div>
   <output id="hint"></output>
   <label class="check"><input id="localOnly" type="checkbox"> Use the offline viewer</label>
-  <p class="fine" id="modeHelp">Allow local access if prompted so this tab can read daily totals from the command on this computer.</p>
+  <p class="fine" id="modeHelp">Allow local access if prompted so this tab can read daily totals by provider from the command on this computer.</p>
   <button id="run" class="mint wide" autofocus><span>Explore sample</span><svg viewBox="0 0 24 24"><path d="M20 5v8H4m5 5-5-5 5-5"/></svg></button>
 </dialog>
 <dialog id="publish" aria-labelledby="publishTitle">
@@ -151,7 +157,7 @@
     <span class="fine" id="handleHelp">Use 1–24 letters, numbers, underscores or hyphens.</span>
     <hr>
     <p><strong>Public</strong> · <span id="publicData"></span></p>
-    <details><summary>Daily counts</summary><pre tabindex="0" id="daily"></pre></details>
+    <details><summary>Daily counts by provider</summary><pre tabindex="0" id="daily"></pre></details>
     <p>Anyone can see activity patterns. Other people and search engines may keep copies after removal.</p>
     <p><strong>Private</strong> · Your raw logs, prompts, file paths and project names stay on this device.</p>
     <button id="confirm" class="mint wide">Publish</button>
@@ -161,9 +167,9 @@
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="row"><h2 id="helpTitle">How it works</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
   <ol>
-    <li>Choose <strong>Create your grid</strong> and run the npx or bunx command where you code. Allow local access to load daily totals in a private TokenGrid tab.</li>
-    <li>Review the private grid in your browser. Customize the headline, color and cache reads. Save a PNG or choose to publish a profile.</li>
-    <li>Sign in with X to publish. Review the daily totals and confirm. Posting on X is always a separate choice.</li>
+    <li>Choose <strong>Create your grid</strong> and run the npx or bunx command where you code. Allow local access to load daily totals by provider in a private TokenGrid tab.</li>
+    <li>Choose Volume or By provider. Each day uses the leading tool’s color, with gray for ties. Brightness shows total tokens. Save a PNG or choose to publish a profile.</li>
+    <li>Sign in with X to publish. Review the daily totals by provider and confirm. Posting on X is always a separate choice.</li>
   </ol>
   <hr>
   <p>Only recorded sessions on this computer count. Other devices and cloud sessions may be missing. Signing in adds no usage. Token volume does not measure productivity.</p>
