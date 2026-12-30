@@ -1,0 +1,32 @@
+# TokenGrid CLI
+
+Create a calendar of Claude Code and Codex usage. Preview, customize and save a PNG without an account. Use Node.js 24+ with npm or Bun.
+
+```sh
+npx tokengrid@0.1.1
+bunx tokengrid@0.1.1
+```
+
+Choose one command. Package installation may require the internet. Use `--help` to see the options without reading logs.
+
+## Preview modes
+
+The default opens [TokenGrid](https://tokengrid.social) in a browser. Allow local access to load daily totals from this computer. The website code can read those totals. The local server accepts a single authorized transfer within two minutes. Keep the link private. Reloading clears the preview. Only confirming Publish or Update uploads your selected year's counts to your profile. Opening an X draft separately sends its caption to X.
+
+```sh
+npx tokengrid@0.1.1 --offline
+```
+
+This uses the bundled viewer on 127.0.0.1, with no hosted page or publishing. The viewer runs for 30 minutes or until Ctrl+C. Close the tab to discard the preview. Combine either mode with `--no-open` to print the private link instead of launching a browser.
+
+## Data handling
+
+[Collection](cli/collect.js) runs the pinned native [ccusage](https://github.com/ccusage/ccusage) executable with offline pricing disabled via `--offline --no-cost`, telemetry disabled, an empty working directory and a limited environment. It reads Claude Code projects under `~/.claude` and Codex sessions under `~/.codex`. CLAUDE_CONFIG_DIR and CODEX_HOME override those roots. Missing logs can leave gaps.
+
+[Validation](public/usage.js) reduces the output to dates, totals and cached read counts. [The local server](cli/viewer.js) shares those aggregates and a coverage notice with the viewer. This package runs with your user permissions. Review the dependency and code before running. See [security reporting](SECURITY.md) and [hosted privacy](https://tokengrid.social/privacy).
+
+## Verify from source
+
+Run `npm ci --ignore-scripts` with optional dependencies enabled, then `npm test`. Tests use synthetic inputs. `npm run test:pack` uses the npm cache, npx and bunx to test the tarball against a local registry on macOS or Linux. On macOS the interactive prompt test also requires Python 3.
+
+The MIT license covers this CLI and bundled viewer. The hosted backend is separate. Third-party dependencies retain their respective licenses.

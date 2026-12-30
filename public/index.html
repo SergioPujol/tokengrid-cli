@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<title>TokenGrid · Your year in tokens</title>
+<!-- Homepage card -->
+<link rel="canonical" href="https://tokengrid.social/">
+<meta property="og:url" content="https://tokengrid.social/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TokenGrid · Your year in tokens">
+<meta property="og:description" content="Turn your Claude Code and Codex logs into a shareable grid. Preview it privately before you publish.">
+<meta property="og:image" content="https://tokengrid.social/tokengrid.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="840">
+<meta property="og:image:alt" content="TokenGrid · Your year in tokens. A sample calendar of Claude Code and Codex usage in shades of mint.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tokengrid.social/tokengrid.png">
+<meta name="twitter:image:alt" content="TokenGrid · Your year in tokens. A sample calendar of Claude Code and Codex usage in shades of mint.">
+<!-- End homepage card -->
+<link rel="stylesheet" href="/style.css">
+<body>
+<header>
+  <a class="brand" href="#focus"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>TokenGrid</a>
+  <div class="nav">
+    <button id="how" aria-label="How it works">How it works</button>
+    <a id="myGrid" href="/" hidden>My grid</a>
+    <button id="manageLogin" class="outline" hidden>Sign in with X</button>
+    <div id="accountArea" hidden>
+      <button id="accountToggle" aria-expanded="false" aria-controls="manage"><span id="avatar"></span><span id="username"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="manage" hidden></div>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="status" role="status"></div>
+  <div id="transfer" hidden>
+    <span class="eyebrow">Private preview</span>
+    <h1>Loading your grid</h1>
+    <p>Allow local access if prompted. Your daily totals go straight from this computer to this tab.</p>
+    <button class="mint" id="retry" hidden>Try again</button>
+    <button id="restart" hidden>Use Dia or Chrome</button>
+  </div>
+  <div class="intro" hidden>
+    <h1>Your year in tokens</h1>
+    <p>Turn your Claude Code and Codex logs into a shareable grid with one command.</p>
+    <button class="mint" id="create" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6"/><path class="cursor" d="M13 18h7"/></svg>Create your grid</button>
+  </div>
+  <div id="reviewInfo" class="profile-info" hidden>
+    <div><span class="eyebrow">Private preview</span><h1>My grid</h1><p id="privateNote">Only in this tab. Save a PNG before closing or reloading.</p></div>
+    <button id="publishButton" class="mint"><span>Publish profile</span> <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </div>
+  <div id="profileInfo" class="profile-info" hidden>
+    <div id="identity">
+      <span class="eyebrow" id="visibility">Public profile</span>
+      <div class="row"><h1 id="profileTitle"></h1></div>
+      <button id="linkCopy" title="Copy profile link" hidden><span></span><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg></button>
+      <output id="socialStatus"></output>
+    </div>
+    <div class="actions">
+      <button id="share" aria-label="Share on X" class="mint" hidden>Share on <svg viewBox="0 0 24 24" style="stroke:none;fill:currentColor"><path d="M18.9 2H22l-7.5 8.6L23.3 22h-6.9L11 14.9 4.8 22H1.6l8-9.2L1.2 2h7.1l4.8 6.4zM17.8 20h1.9L7.3 3.9H5.2z"/></svg></button>
+    </div>
+  </div>
+  <div class="editor" hidden>
+    <p id="sampleNote" hidden>Sample data <span>Run the command to see your own activity.</span></p>
+    <figure>
+      <div class="card">
+        <canvas width="1600" height="840" tabindex="0" aria-describedby="summary" aria-label="Token calendar. Use arrow keys to inspect each day and Enter for details."></canvas>
+        <span hidden id="marker"></span>
+        <output id="tip" hidden></output>
+      </div>
+      <figcaption id="summary"></figcaption>
+    </figure>
+    <div class="legend"></div>
+    <div class="tools">
+      <button id="settings" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 18h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="18" r="2.5"/></svg>Customize</button>
+      <button id="preview" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15z"/></svg>Edit caption</button>
+      <div class="actions">
+        <button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 16v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4"/></svg>Save PNG</button>
+        <button class="create-post" aria-label="Create post on X" aria-description="Opens a text draft. Attach the PNG in X.">Create post on <svg viewBox="0 0 24 24" style="stroke:none;fill:currentColor"><path d="M18.9 2H22l-7.5 8.6L23.3 22h-6.9L11 14.9 4.8 22H1.6l8-9.2L1.2 2h7.1l4.8 6.4zM17.8 20h1.9L7.3 3.9H5.2z"/></svg></button>
+      </div>
+    </div>
+    <p id="exact"></p>
+    <div id="options" hidden>
+      <label id="yearLabel">Year <select id="year"></select></label>
+      <label>Headline <select id="headline"><option>Tokens</option><option>Active days</option><option>Longest streak</option></select></label>
+      <label>Color <select id="color"><option>Mint</option><option>Blue</option><option>Violet</option></select></label>
+      <label class="check"><input id="cache" type="checkbox" checked>Include cached reads</label>
+    </div>
+    <section id="explore" hidden aria-label="Explore daily usage">
+      <div class="row">
+        <div aria-live="polite">
+          <h2 id="dayTotal"></h2><p class="muted" id="dayContext"></p>
+          <button id="dayDraft">Use this day in my draft<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <div class="picker">
+          <button id="previous" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+          <input type="date" id="day" aria-label="Choose a day">
+          <button id="next" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div id="bars" role="group" aria-label="Select a day this month"></div>
+      <div id="monthLabels"></div>
+    </section>
+    <div id="visitNote" class="row" hidden>
+      <span id="demoNote">Self-reported</span>
+      <div class="social">
+        <span id="views"></span>
+        <button id="like" class="outline like" aria-pressed="false" aria-label="Like this profile"><svg viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2 6.7 6.3-.9 12 5.7 17.7-.9 26 6.7 20.2 13Z"/></svg><span>0</span></button>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="resources" hidden>
+  <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy &amp; security</a>
+  <a href="https://github.com/SergioPujol/tokengrid-cli" target="_blank" rel="noopener noreferrer">GitHub</a>
+  <a href="https://www.npmjs.com/package/tokengrid" target="_blank" rel="noopener noreferrer">npm</a>
+</footer>
+<dialog id="loader" aria-labelledby="createTitle">
+  <div class="row"><h2 id="createTitle">Run one command</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <p id="commandHelp">Run this in your terminal on the computer where you code. Your private grid opens here on TokenGrid in a new tab.</p>
+  <div id="terminal">
+    <div class="row">
+      <div id="runner" role="group" aria-label="Package runner">
+        <button aria-pressed="true">npx</button><button aria-pressed="false">bunx</button>
+      </div>
+      <span id="runtime">Node.js + npm</span>
+    </div>
+    <div class="command"><code>Release pending</code>
+      <button id="copyCommand" hidden aria-label="Copy command" title="Copy command"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg></button>
+    </div>
+  </div>
+  <output id="hint"></output>
+  <label class="check"><input id="localOnly" type="checkbox"> Use the offline viewer</label>
+  <p class="fine" id="modeHelp">Allow local access if prompted so this tab can read daily totals from the command on this computer.</p>
+  <button id="run" class="mint wide" autofocus><span>Explore sample</span><svg viewBox="0 0 24 24"><path d="M20 5v8H4m5 5-5-5 5-5"/></svg></button>
+</dialog>
+<dialog id="publish" aria-labelledby="publishTitle">
+  <div class="row"><h2 id="publishTitle">Claim your profile</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <div id="signIn">
+    <p>Sign in to manage your grid. You choose what goes public. TokenGrid won’t ask to post on your behalf.</p>
+    <button class="primary wide" id="connect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.5 8.6L23.3 22h-6.9L11 14.9 4.8 22H1.6l8-9.2L1.2 2h7.1l4.8 6.4zM17.8 20h1.9L7.3 3.9H5.2z"/></svg>Continue with X</button>
+    <span class="fine">We use your X ID, username and profile photo, then discard the X token. Sign-in sends no usage. Your photo appears in your account menu while you’re signed in, for up to seven days. Sign out on shared devices.</span>
+  </div>
+  <output id="pairMessage"></output><a id="pairLink" hidden target="_blank" rel="noopener noreferrer">Open sign-in</a>
+  <output id="problem" role="alert"></output>
+  <div id="approve" hidden>
+    <div id="account"></div>
+    <label for="handle">Profile link</label>
+    <div id="address"><span></span><input id="handle" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="handleHelp"></div>
+    <span class="fine" id="handleHelp">Use 1–24 letters, numbers, underscores or hyphens.</span>
+    <hr>
+    <p><strong>Public</strong> · <span id="publicData"></span></p>
+    <details><summary>Daily counts</summary><pre tabindex="0" id="daily"></pre></details>
+    <p>Anyone can see activity patterns. Other people and search engines may keep copies after removal.</p>
+    <p><strong>Private</strong> · Your raw logs, prompts, file paths and project names stay on this device.</p>
+    <button id="confirm" class="mint wide">Publish</button>
+    <span class="fine">Only confirmation sends these counts.</span>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="row"><h2 id="helpTitle">How it works</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <ol>
+    <li>Choose <strong>Create your grid</strong> and run the npx or bunx command where you code. Allow local access to load daily totals in a private TokenGrid tab.</li>
+    <li>Review the private grid in your browser. Customize the headline, color and cache reads. Save a PNG or choose to publish a profile.</li>
+    <li>Sign in with X to publish. Review the daily totals and confirm. Posting on X is always a separate choice.</li>
+  </ol>
+  <hr>
+  <p>Only recorded sessions on this computer count. Other devices and cloud sessions may be missing. Signing in adds no usage. Token volume does not measure productivity.</p>
+  <p>Public profiles show self-reported counts and approximate views. We store your X ID, username, session, profile and likes. Only aggregate likes and views are public. Open your account menu and choose Settings to remove your grid or delete your account. Backups and external caches may retain copies.</p>
+  <p id="support">Support and reports · sergiopujolm@pm.me</p>
+  <p>Tap a day or use the arrow keys and Enter to explore its month. Stronger colors mean more tokens. Cache writes always count. Empty days can mean missing records, including activity on other machines.</p>
+</dialog>
+<dialog id="accountSettings" aria-labelledby="accountTitle">
+  <div class="row"><h2 id="accountTitle">Account settings</h2><button class="close" aria-label="Close">Close</button></div>
+  <p id="settingsIdentity"></p>
+  <p>Unpublishing removes the public grid and its likes. Deleting your account also removes your sign-in and reactions. Copies and backups may remain.</p>
+  <div id="accountActions"></div>
+  <output id="settingsError" role="alert"></output>
+</dialog>
+<dialog id="post" aria-labelledby="previewTitle">
+  <div class="row"><h2 id="previewTitle">Edit your X draft</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <textarea id="caption" aria-label="Edit caption"></textarea>
+  <span id="shareURL" hidden></span>
+  <img id="image" alt="">
+  <div id="linkCard" hidden><small>TokenGrid</small><span></span></div>
+  <p id="postHint">Only the caption goes to X. Paste or attach the image there and review your post before publishing.</p>
+  <div class="actions"><button id="copyImage">Copy image</button><button id="download">Save PNG</button><button class="create-post" aria-label="Create post on X" title="Open a new X draft with the caption">Create post on <svg viewBox="0 0 24 24" style="stroke:none;fill:currentColor"><path d="M18.9 2H22l-7.5 8.6L23.3 22h-6.9L11 14.9 4.8 22H1.6l8-9.2L1.2 2h7.1l4.8 6.4zM17.8 20h1.9L7.3 3.9H5.2z"/></svg></button></div>
+  <output id="notice"></output>
+</dialog>
+<script src="/usage.js"></script>
+<script src="/card.js"></script>
+<script src="/app.js"></script>
+</body></html>

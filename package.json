@@ -1,0 +1,16 @@
+{
+  "name": "tokengrid",
+  "version": "0.1.1",
+  "description": "Review Claude Code and Codex token calendars locally",
+  "license": "MIT",
+  "repository": {"type":"git","url":"git+https://github.com/SergioPujol/tokengrid-cli.git"},
+  "homepage": "https://tokengrid.social",
+  "engines": {"node": ">=24"},
+  "bin": {"tokengrid": "cli/index.js"},
+  "files": ["cli/index.js", "cli/collect.js", "cli/viewer.js", "cli/origin.js", "public/usage.js", "public/card.js", "public/app.js", "public/index.html", "public/style.css"],
+  "scripts": {
+    "test": "node --test test/cli.test.js",
+    "test:pack": "node test/pack.js"
+  },
+  "dependencies": {"ccusage": "20.1.7"}
+}
