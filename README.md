@@ -3,18 +3,20 @@
 Create a calendar of Claude Code and Codex usage. Preview, customize and save a PNG without an account. Use Node.js 24+ with npm or Bun.
 
 ```sh
-npx tokengrid@0.1.1
+npx tokengrid
 bunx tokengrid@0.1.1
 ```
 
 Choose one command. Package installation may require the internet. Use `--help` to see the options without reading logs.
+
+If a local installation is older, run `npx tokengrid@latest` to request the latest release explicitly. The Bun command pins the tested version because Bun can reuse an older cached executable.
 
 ## Preview modes
 
 The default opens [TokenGrid](https://tokengrid.social) in a browser. Allow local access to load daily totals from this computer. The website code can read those totals. The local server accepts a single authorized transfer within two minutes. Keep the link private. Reloading clears the preview. Only confirming Publish or Update uploads your selected year's counts to your profile. Opening an X draft separately sends its caption to X.
 
 ```sh
-npx tokengrid@0.1.1 --offline
+npx tokengrid --offline
 ```
 
 This uses the bundled viewer on 127.0.0.1, with no hosted page or publishing. The viewer runs for 30 minutes or until Ctrl+C. Close the tab to discard the preview. Combine either mode with `--no-open` to print the private link instead of launching a browser.

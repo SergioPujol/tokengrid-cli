@@ -247,7 +247,8 @@ for(const button of runners)button.onclick=()=>{
   $('#runtime').textContent=button===runners[0]?'Node 24 + npm 11':'Node 24 + Bun'
   $('#copyCommand').hidden=!releasedPackage
   const local=$('#localOnly').checked
-  $('code').textContent=releasedPackage?button.textContent+' '+releasedPackage+(local?' --offline':importing?' --no-open':''):'Release pending'
+  const target=button===runners[0]?'tokengrid':releasedPackage
+  $('code').textContent=releasedPackage?button.textContent+' '+target+(local?' --offline':importing?' --no-open':''):'Release pending'
   $('#modeHelp').textContent=local?'The viewer runs on this computer for 30 minutes. Save a PNG without signing in or publishing.':
     'Allow local access if prompted so the new tab can read daily totals from the command on this computer.'
   $('#commandHelp').textContent=importing&&!local?'Run this command again. Paste the new private link into Dia or Chrome on this computer within two minutes. Keep it private.':
